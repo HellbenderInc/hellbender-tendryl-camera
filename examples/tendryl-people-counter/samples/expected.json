@@ -1,0 +1,635 @@
+{
+  "lobby": {
+    "about": "Lobby or open space: people cross, wait and meet over 4 minutes. The operator wants the count through the day and its peak.",
+    "start": 1764590400.0,
+    "duration_s": 240,
+    "unique_people": {
+      "total": 9
+    },
+    "checkpoints": [
+      {
+        "t": 3.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 8.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 13.0,
+        "counts": {
+          "total": 2
+        }
+      },
+      {
+        "t": 18.0,
+        "counts": {
+          "total": 2
+        }
+      },
+      {
+        "t": 23.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 28.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 33.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 38.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 43.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 48.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 53.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 58.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 63.0,
+        "counts": {
+          "total": 2
+        }
+      },
+      {
+        "t": 68.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 73.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 78.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 83.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 88.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 93.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 98.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 103.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 108.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 113.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 118.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 123.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 128.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 133.0,
+        "counts": {
+          "total": 5
+        }
+      },
+      {
+        "t": 138.0,
+        "counts": {
+          "total": 5
+        }
+      },
+      {
+        "t": 143.0,
+        "counts": {
+          "total": 5
+        }
+      },
+      {
+        "t": 148.0,
+        "counts": {
+          "total": 5
+        }
+      },
+      {
+        "t": 153.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 158.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 163.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 168.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 173.0,
+        "counts": {
+          "total": 4
+        }
+      },
+      {
+        "t": 178.0,
+        "counts": {
+          "total": 3
+        }
+      },
+      {
+        "t": 183.0,
+        "counts": {
+          "total": 2
+        }
+      },
+      {
+        "t": 188.0,
+        "counts": {
+          "total": 2
+        }
+      },
+      {
+        "t": 193.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 198.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 203.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 208.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 213.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 218.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 223.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 228.0,
+        "counts": {
+          "total": 1
+        }
+      },
+      {
+        "t": 233.0,
+        "counts": {
+          "total": 0
+        }
+      },
+      {
+        "t": 238.0,
+        "counts": {
+          "total": 0
+        }
+      }
+    ]
+  },
+  "checkout": {
+    "about": "Checkout or food stall: two queue areas with a 5 s minimum dwell. People join and leave the queues; passers-by cross both without counting.",
+    "start": 1764590400.0,
+    "duration_s": 180,
+    "unique_people": {
+      "region:Checkout 1": 3,
+      "region:Checkout 2": 3,
+      "total": 9
+    },
+    "checkpoints": [
+      {
+        "t": 3.0,
+        "counts": {
+          "total": 3,
+          "region:Checkout 1": 0,
+          "region:Checkout 2": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 23.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 2,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 28.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 3,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 33.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 3,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 38.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 3,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 43.0,
+        "counts": {
+          "total": 5,
+          "region:Checkout 1": 3,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 48.0,
+        "counts": {
+          "total": 5,
+          "region:Checkout 1": 3,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 53.0,
+        "counts": {
+          "total": 5,
+          "region:Checkout 1": 3,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 58.0,
+        "counts": {
+          "total": 5,
+          "region:Checkout 1": 3,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 78.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 2,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 83.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 2,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 88.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 2,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 93.0,
+        "counts": {
+          "total": 3,
+          "region:Checkout 1": 2,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 98.0,
+        "counts": {
+          "total": 4,
+          "region:Checkout 1": 2,
+          "region:Checkout 2": 1,
+          "outside": 1
+        }
+      },
+      {
+        "t": 113.0,
+        "counts": {
+          "total": 3,
+          "region:Checkout 1": 1,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 118.0,
+        "counts": {
+          "total": 3,
+          "region:Checkout 1": 1,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 138.0,
+        "counts": {
+          "total": 3,
+          "region:Checkout 1": 1,
+          "region:Checkout 2": 2,
+          "outside": 0
+        }
+      },
+      {
+        "t": 148.0,
+        "counts": {
+          "total": 3,
+          "region:Checkout 1": 1,
+          "region:Checkout 2": 1,
+          "outside": 1
+        }
+      },
+      {
+        "t": 153.0,
+        "counts": {
+          "total": 1,
+          "region:Checkout 1": 0,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 158.0,
+        "counts": {
+          "total": 1,
+          "region:Checkout 1": 0,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 163.0,
+        "counts": {
+          "total": 1,
+          "region:Checkout 1": 0,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 168.0,
+        "counts": {
+          "total": 1,
+          "region:Checkout 1": 0,
+          "region:Checkout 2": 1,
+          "outside": 0
+        }
+      },
+      {
+        "t": 173.0,
+        "counts": {
+          "total": 0,
+          "region:Checkout 1": 0,
+          "region:Checkout 2": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 178.0,
+        "counts": {
+          "total": 0,
+          "region:Checkout 1": 0,
+          "region:Checkout 2": 0,
+          "outside": 0
+        }
+      }
+    ]
+  },
+  "entrance": {
+    "about": "Entrance: one region over a doorway with no minimum dwell, counting everyone inside it. Ten people walk through over 2 minutes, two side by side.",
+    "start": 1764590400.0,
+    "duration_s": 120,
+    "unique_people": {
+      "region:Door": 10,
+      "total": 10
+    },
+    "checkpoints": [
+      {
+        "t": 8.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 23.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 33.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 48.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 58.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 68.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 83.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 93.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 98.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 108.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 113.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      },
+      {
+        "t": 118.0,
+        "counts": {
+          "total": 0,
+          "region:Door": 0,
+          "outside": 0
+        }
+      }
+    ]
+  }
+}

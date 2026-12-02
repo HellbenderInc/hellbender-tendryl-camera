@@ -1,0 +1,23 @@
+# Sample: checkout. Checkout or food stall: two queue areas with a 5 s minimum dwell. People join and leave the queues; passers-by cross both without counting.
+#
+#   .venv/bin/python -m people_counter run --config samples/checkout.yaml
+#
+# then open http://localhost:8080. Replays detections recorded in the same
+# format the camera uses, with no camera or Hailo needed.
+camera:
+  source: replay
+  uri: checkout.jsonl
+  loop: true
+tracker:
+  id_reset_hour: -1
+history:
+  database: data/checkout.db
+web:
+  name: Sample · checkout
+regions:
+  - name: Checkout 1
+    polygon: [[100, 400], [500, 400], [500, 1060], [100, 1060]]
+    min_dwell_s: 5
+  - name: Checkout 2
+    polygon: [[900, 400], [1300, 400], [1300, 1060], [900, 1060]]
+    min_dwell_s: 5
