@@ -42,6 +42,12 @@ re-imaged. Run `ssh-keygen -R <camera-ip>` and connect again.
 - **It recovers by itself.** The counter restarts its pipeline automatically, with
   backoff, so a camera that comes back starts counting again on its own.
 
+**Warnings with stack traces in the kernel log each time the counter starts.** About
+40 `WARNING` entries mentioning `find_vma` and `hailo_vdma_buffer_map [hailo_pci]`
+appear in `dmesg` when the counter starts, then stop. They come from a known issue in
+Hailo's PCIe driver 4.23.0 on newer kernels, fixed in driver 4.24.0, and don't affect
+counting.
+
 **`Device busy` / `HAILO_OUT_OF_PHYSICAL_DEVICES`.** Another program is using the
 Hailo-8. Only one process can use it at a time. Stop the other program, or a second
 copy of the counter.
@@ -92,12 +98,20 @@ can't write the file. Check with `ls -l config.yaml`.
   in a visible tab.
 - **Viewer limit:** at most 3 viewers can watch at once, so close other dashboard tabs.
 
-**Times on the dashboard are wrong.** The camera's clock is off. Without internet it
-can't set its clock after a reboot:
+**Times on the dashboard are wrong.** The camera's clock or time zone is off. Without
+internet it has no time server to set its clock from:
 - **Best fix:** point it at a time server on your network. Set `NTP=<server>` in
   `/etc/systemd/timesyncd.conf`, then run `sudo systemctl restart systemd-timesyncd`.
 - **One-off fix from your computer:**
   `ssh -t <user>@<camera-ip> "sudo date -u -s '$(date -u +%Y-%m-%dT%H:%M:%S)'"`
+- **Keep it through restarts:** the Tendryl has a battery-backed clock. After either
+  fix above, save the time to it once with `sudo hwclock -w -f /dev/rtc1`, and the
+  camera keeps the time when it restarts without a network. This needs an OS image
+  that reads that clock at boot (v0.2.6 or later). Check the clock's name first:
+  `cat /sys/class/rtc/rtc*/name` should show `rtc-rv3028` for `rtc1`.
+- **Wrong time zone:** the image defaults to Europe/London. Set yours with
+  `sudo timedatectl set-timezone <Area/City>` (list them with `timedatectl list-timezones`),
+  then restart the counter: `sudo systemctl restart people-counter`.
 
 ## MQTT
 

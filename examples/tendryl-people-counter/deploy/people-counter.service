@@ -2,8 +2,10 @@
 # install.sh fills in @USER@, @DIR@ and @CONFIG@ and installs it.
 [Unit]
 Description=Tendryl People Counter
-After=network-online.target
-Wants=network-online.target
+# Not network-online.target: on the Tendryl image that waits about 2 minutes at boot,
+# and nothing here needs it (MQTT reconnects on its own, the page listens on all
+# addresses, and the camera pipeline restarts itself).
+After=network.target
 
 [Service]
 Type=simple

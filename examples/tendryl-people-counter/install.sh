@@ -55,8 +55,11 @@ step "Checking the Hailo-8 and camera"
 ok "Hailo device /dev/hailo0"
 gst-inspect-1.0 hailonet > /dev/null 2>&1 || die "GStreamer can't find 'hailonet' (hailo-tappas-core)"
 ok "GStreamer Hailo elements"
-if command -v rpicam-hello > /dev/null && rpicam-hello --list-cameras 2>/dev/null | grep -q '^[0-9] :'; then
-  ok "camera: $(rpicam-hello --list-cameras 2>/dev/null | grep -m1 '^[0-9] :' | sed 's/^[0-9] : //')"
+# Read the camera list first, then search it: piping straight into `grep -q` lets grep
+# quit early, rpicam-hello dies of SIGPIPE, and pipefail turns that into a failure.
+cams="$(rpicam-hello --list-cameras 2>/dev/null || true)"
+if grep -q '^[0-9] :' <<<"$cams"; then
+  ok "camera: $(grep -m1 '^[0-9] :' <<<"$cams" | sed 's/^[0-9] : //')"
 else
   echo "    warning: no camera found by libcamera. Fine for RTSP/file input; see docs/troubleshooting.md"
 fi

@@ -17,7 +17,7 @@ python3 -m pip download --quiet --only-binary=:all: --no-deps --dest "$here/vend
 # The camera's own config, history and backups are never overwritten or deleted.
 rsync -az --delete \
   --exclude .git --exclude .venv --exclude data/ --exclude '__pycache__' \
-  --exclude '.pytest_cache' --exclude '.ruff_cache' --exclude hailort.log \
+  --exclude '.pytest_cache' --exclude '.ruff_cache' --exclude hailort.log --exclude .DS_Store \
   --exclude 'config.yaml*' --exclude 'config.json*' \
   "$here/" "$target:$remote_dir/"
 
