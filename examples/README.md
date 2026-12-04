@@ -6,4 +6,4 @@ your own application.
 
 | Example | What it does |
 |---|---|
-| [People Counter](tendryl-people-counter/) | Counts people in view, in user-defined regions (like checkout queues or retail displays), and across tripwires (like entrances). Has a web dashboard for configuring and monitoring, and an API and MQTT to make extending the application easy. |
+| [People Counter](tendryl-people-counter/) | Counts people in view, in user-defined regions, and across tripwires. Serves a webpage for configuring and monitoring, and an API and MQTT for extending the application. Written by [Claude Code](https://claude.com/product/claude-code) and tested on a Hellbender Tendryl Camera. |

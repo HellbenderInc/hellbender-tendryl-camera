@@ -1,10 +1,17 @@
 # Tendryl People Counter
 
-This application turns the Hellbender Tendryl into a highly configurable on-edge people
-counting device. Everything runs on the Tendryl's CPU and Hailo-8 AI accelerator, and
-no video or images are stored.
+> [!NOTE]
+> This application was written with [Claude Code](https://claude.com/claude-code),
+> Anthropic's AI coding agent, and tested on Tendryl hardware. It is a
+> **reference solution**, meant as a starting point for further development or to use
+> as is. Please contact [products@hellbender.com](mailto:products@hellbender.com) with
+> inquiries regarding custom development needs.
 
-Tendryl People Counter counts people in three ways:
+The Tendryl People Counter turns the Hellbender Tendryl Camera into a highly
+configurable on-edge people counting device. Everything runs on the Tendryl's CPU and
+Hailo-8 AI accelerator, and no video or images are stored.
+
+This application counts people in three ways:
 
 - **People in view:** the total number of people your Tendryl can see in the scene.
 - **Regions:** the number of people standing in a user-defined area, such as a queue,
@@ -116,13 +123,3 @@ below:
 [Apache License 2.0](LICENSE). You may use, change and redistribute this code,
 including in commercial and closed-source products, as long as you keep the
 [license](LICENSE) and [NOTICE](NOTICE) files and mark the files you change.
-
-## About this project
-
-This is a **reference solution, not a finished product**. It shows how to build
-on-device people counting on a Tendryl, end to end, and is meant to be used as it is
-or forked and adapted to your own application: every part is meant to be read and
-changed, and a new kind of count is [one folder](docs/adding-a-module.md).
-
-It was written by [Claude Code](https://claude.com/claude-code), Anthropic's AI
-coding agent, and tested on Tendryl hardware.
