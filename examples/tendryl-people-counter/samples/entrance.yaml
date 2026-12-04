@@ -1,0 +1,19 @@
+# Sample: entrance. Entrance: one region over a doorway with no minimum dwell, counting everyone inside it. Ten people walk through over 2 minutes, two side by side.
+#
+#   .venv/bin/python -m people_counter run --config samples/entrance.yaml
+#
+# then open http://localhost:8080. Replays detections recorded in the same
+# format the camera uses, with no camera or Hailo needed.
+camera:
+  source: replay
+  uri: entrance.jsonl
+  loop: true
+tracker:
+  id_reset_hour: -1
+history:
+  database: data/entrance.db
+web:
+  name: Sample · entrance
+regions:
+  - name: Door
+    polygon: [[800, 600], [1100, 600], [1100, 1000], [800, 1000]]

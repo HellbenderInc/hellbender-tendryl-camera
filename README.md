@@ -12,6 +12,10 @@ The table below contains each firmware release and associated user documentation
 |------------------|---------------|--------------|---------------|---------------|
 | v2.0 | [link](https://github.com/HellbenderInc/hellbender-tendryl-camera/releases/tag/v2.0) | 2026-09-01 | [HTML](https://hellbenderinc.github.io/hellbender-product-documentation/tendryl-cam/2.0/) | Initial public release|
 
+## Examples
+
+Ready-to-run applications for the Tendryl Camera are in the [examples](examples/) folder. Feel free to use it as-is, or use it as a starting point to build an application for a more specific use case.
+
 ## External Software Resources
 
 The Hellbender Tendryl Camera leverages popular hardware and software from Raspberry Pi and Hailo to make development easy. Check out the links below for our partners' development tools and resources:
@@ -26,4 +30,4 @@ The Hellbender Tendryl Camera uses the Raspberry Pi CM5 Quad Core Cortex-A76 @ 2
 
 ## Support
 
-For questions, visit out our [support forum](https://github.com/HellbenderInc/hellbender-tendryl-camera/discussions) or contact us at [support@hellbender.com](mailto:support@hellbender.xyz?subject=Tendryl%20GitHub%20Page%20Inquiry).
+For questions, visit our [support forum](https://github.com/HellbenderInc/hellbender-tendryl-camera/discussions) or contact us at [support@hellbender.com](mailto:support@hellbender.com?subject=Tendryl%20GitHub%20Page%20Inquiry).

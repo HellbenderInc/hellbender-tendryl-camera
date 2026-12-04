@@ -1,0 +1,130 @@
+# Tendryl People Counter — example configuration
+#
+# Copy this file to config.yaml and edit it. The running service reloads it
+# automatically when you save. If the file has a mistake, the service logs the
+# line and problem, keeps running on the last valid config, and
+# `people-counter validate` prints the same list.
+#
+# The same settings can be written as JSON (config.json) with the same structure.
+# Every setting is optional; the values shown are the defaults unless noted.
+
+# ── Camera ───────────────────────────────────────────────────────────────────────
+camera:
+  # camera  the Tendryl's own sensor (via libcamera)
+  # rtsp    an RTSP stream, e.g. rtsp://192.168.1.20:8554/stream (for testing)
+  # file    a video file, played in real time (for testing)
+  # replay  a detection recording made with `people-counter run --record` (no Hailo needed)
+  source: camera
+  uri: ""            # stream URL or file path; required unless source is camera
+  # Frame size the counter works at. Region coordinates below are in these pixels.
+  width: 1920
+  height: 1080
+  fps: 30
+  loop: true         # restart files and recordings when they end
+
+# ── Detection model ──────────────────────────────────────────────────────────────
+# Any Hailo Model Zoo person/object detector with Hailo's YOLO post-process works.
+# The default, YOLOX-S, is Apache-2.0 licensed and ships with the Tendryl image.
+model:
+  hef: /usr/share/hailo-models/yolox_s_leaky_h8l_rpi.hef
+  postprocess: /usr/lib/aarch64-linux-gnu/hailo/tappas/post_processes/libyolo_hailortpp_post.so
+  postprocess_config: ""   # optional JSON for the post-process (labels, thresholds)
+  person_label: person     # class name the model uses for people
+  min_confidence: 0.1      # ignore detections below this
+
+# ── Tracking ─────────────────────────────────────────────────────────────────────
+# Usually fine as is. Raise high_confidence if empty scenes show phantom people;
+# lower it if people far from the camera are missed.
+tracker:
+  high_confidence: 0.45    # a detection must score this to start a new track
+  match_iou: 0.3           # box overlap needed to continue a track
+  min_hits: 3              # frames a new person must be seen before being counted
+  max_lost_s: 1.5          # keep a person's ID through missed detections this long
+  count_grace_s: 0.5       # …but only keep counting them for this long
+  id_reset_hour: 4         # track IDs restart from 1 daily at this hour (-1 = never)
+
+# ── History ──────────────────────────────────────────────────────────────────────
+history:
+  database: data/history.db   # relative paths are relative to this file
+  interval_s: 60              # one row per interval: average and peak count
+  retention_days: 30          # older rows are deleted automatically
+
+# ── Regions and Tripwires ────────────────────────────────────────────────────────
+# Regions count the people standing in an area; tripwires count the people
+# crossing a line. The easiest way to draw both is the Config page of the
+# dashboard, which rewrites these two blocks for you (comments inside them are not
+# kept). To write them by hand, hover over the picture on that page to read pixel
+# coordinates.
+#
+# Each region is a polygon of 3 or more [x, y] points in camera-frame pixels
+# (0,0 is the top-left corner). A person is inside when their feet — the bottom
+# centre of their box — are inside. Regions may overlap.
+#
+# min_dwell_s (optional, default 0) only counts people who have stayed inside at
+# least that many seconds — use it to count a queue and ignore passers-by.
+#
+# These two example regions are placeholders: replace them with your own, or
+# delete the whole list to count only the total.
+regions:
+  - name: Queue A
+    polygon: [[200, 500], [800, 500], [800, 1050], [200, 1050]]
+    min_dwell_s: 5
+
+  - name: Entrance
+    polygon: [[1300, 300], [1700, 300], [1750, 1000], [1250, 1000]]
+
+# Each tripwire is two [x, y] points on the floor, e.g. across a doorway or
+# corridor, and counts the people crossing it in each direction. Looking from the
+# first point to the second, crossing to the right-hand side counts as "in", the
+# other way as "out"; the dashboard draws an arrow on the "in" side. Swap the two
+# points to swap directions. Totals restart at midnight. For example:
+#
+# tripwires:
+#   - name: Front door
+#     points: [[700, 650], [1250, 650]]
+tripwires: []
+
+# ── Analytics modules ────────────────────────────────────────────────────────────
+# Which modules run, with their options. Add your own module as a folder under
+# people_counter/analytics/ and list it here (see docs/adding-a-module.md).
+analytics:
+  counter: {}            # total people in view
+  regions:               # per-region counts and people outside every region
+    exit_grace_s: 1.0    # seconds someone may step out of a region without resetting their dwell timer
+  tripwires:             # crossings of each tripwire (runs automatically when any are defined)
+    margin_px: 20        # feet must be this far past a tripwire before a crossing counts
+
+# ── Outputs ──────────────────────────────────────────────────────────────────────
+outputs:
+  mqtt:
+    enabled: false
+    host: localhost
+    port: 1883                       # usually 8883 with TLS
+    topic_prefix: tendryl/people-counter
+    device_id: ""                    # defaults to the camera's hostname
+    interval_s: 5                    # publish every N seconds
+    client_id: ""                    # defaults to people-counter-<device_id>
+    username: ""
+    password: ""
+    tls:
+      enabled: false
+      ca_file: ""                    # broker CA certificate (PEM)
+      certfile: ""                   # client certificate, if the broker requires one
+      keyfile: ""
+      insecure: false                # skip hostname check (self-signed test brokers only)
+
+# ── Web dashboard and API ────────────────────────────────────────────────────────
+# There is no login: only run this on a network you trust.
+web:
+  enabled: true
+  name: ""                           # shown on the dashboard, e.g. "Lobby camera"; defaults to the hostname
+  host: 0.0.0.0
+  port: 8080
+  config_read_only: false            # true = Config page can view but not save
+  # Live video on the Overview and Config pages, so you can see the scene while you aim
+  # the camera and draw regions and tripwires. It shows people to anyone who opens the
+  # dashboard on your network, and is never stored. Set to false where video must not
+  # leave the camera: the pages then draw the boxes on a blank frame.
+  live_video: true
+  live_video_fps: 4                  # frames per second sent to each open dashboard
+  live_video_width: 960              # pixels wide (height keeps the camera's aspect ratio)

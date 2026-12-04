@@ -1,0 +1,46 @@
+name: People counter example
+
+# Runs only when the people counter example (or this workflow) changes.
+on:
+  pull_request:
+    paths:
+      - "examples/tendryl-people-counter/**"
+      - ".github/workflows/people-counter.yml"
+  push:
+    branches: [main]
+    paths:
+      - "examples/tendryl-people-counter/**"
+      - ".github/workflows/people-counter.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: examples/tendryl-people-counter
+
+jobs:
+  test:
+    # Everything after inference is plain Python, so CI runs on a normal runner:
+    # the tests replay recorded detections instead of using a camera and Hailo-8.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]   # oldest supported, and the Tendryl's own
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: examples/tendryl-people-counter/pyproject.toml
+      - name: Install
+        run: python -m pip install -e '.[dev]'
+      - name: Lint
+        run: |
+          ruff check .
+          black --check .
+      - name: Shell scripts
+        run: bash -n install.sh scripts/*.sh
+      - name: Test
+        run: pytest -q

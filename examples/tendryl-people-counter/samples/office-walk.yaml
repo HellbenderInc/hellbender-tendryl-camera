@@ -1,0 +1,19 @@
+# Sample: office-walk. A real 2-minute recording from a Tendryl's Hailo-8 (YOLOX-S,
+# camera at desk height), with one or two people walking around an office. Unlike
+# the synthetic samples it has real detector noise: missed frames, low-confidence
+# boxes and the occasional duplicate.
+#
+#   .venv/bin/python -m people_counter run --config samples/office-walk.yaml
+#
+# then open http://localhost:8080.
+camera:
+  source: replay
+  uri: office-walk.jsonl
+  loop: true
+tracker:
+  id_reset_hour: -1
+history:
+  database: data/office-walk.db
+web:
+  name: Sample · office-walk
+regions: []

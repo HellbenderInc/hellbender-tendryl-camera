@@ -1,0 +1,23 @@
+# systemd unit for the Tendryl People Counter.
+# install.sh fills in @USER@, @DIR@ and @CONFIG@ and installs it.
+[Unit]
+Description=Tendryl People Counter
+# Not network-online.target: on the Tendryl image that waits about 2 minutes at boot,
+# and nothing here needs it (MQTT reconnects on its own, the page listens on all
+# addresses, and the camera pipeline restarts itself).
+After=network.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python -m people_counter run --config @CONFIG@
+Environment=PYTHONUNBUFFERED=1
+# The app restarts its own camera pipeline on failure; this covers process crashes.
+Restart=always
+RestartSec=3
+# A safety net for the "no memory growth" requirement: restart rather than starve the Pi.
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target
