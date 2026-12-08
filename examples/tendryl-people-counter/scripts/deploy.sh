@@ -22,5 +22,7 @@ rsync -az --delete \
   "$here/" "$target:$remote_dir/"
 
 # Then run the installer there, without the service (re-run ./install.sh on the
-# camera to install it; that step needs your sudo password).
-ssh -t "$target" "cd '$remote_dir' && ./install.sh --no-service"
+# camera to install it; that step needs your sudo password). It gets this computer's
+# time and time zone, and offers to set the camera's if they differ.
+tz="$(readlink /etc/localtime 2>/dev/null | sed -n 's|.*zoneinfo/||p')"
+ssh -t "$target" "cd '$remote_dir' && ./install.sh --no-service --time $(date +%s)${tz:+ --timezone '$tz'}"

@@ -99,16 +99,18 @@ can't write the file. Check with `ls -l config.yaml`.
 - **Viewer limit:** at most 3 viewers can watch at once, so close other dashboard tabs.
 
 **Times on the dashboard are wrong.** The camera's clock or time zone is off. Without
-internet it has no time server to set its clock from:
-- **Best fix:** point it at a time server on your network. Set `NTP=<server>` in
-  `/etc/systemd/timesyncd.conf`, then run `sudo systemctl restart systemd-timesyncd`.
-- **One-off fix from your computer:**
-  `ssh -t <user>@<camera-ip> "sudo date -u -s '$(date -u +%Y-%m-%dT%H:%M:%S)'"`
-- **Keep it through restarts:** the Tendryl has a battery-backed clock. After either
-  fix above, save the time to it once with `sudo hwclock -w -f /dev/rtc1`, and the
-  camera keeps the time when it restarts without a network. This needs an OS image
-  that reads that clock at boot (v0.2.6 or later). Check the clock's name first:
-  `cat /sys/class/rtc/rtc*/name` should show `rtc-rv3028` for `rtc1`.
+internet it has no time server to set its clock from, and a new or reflashed camera
+can be months behind. Counts already stored keep the time they were stored with.
+- **Set it from your computer:** run the installer again with your computer's time.
+  It shows both times, offers to set the camera's clock, and saves it to the
+  battery-backed clock. Add `--timezone <Area/City>` to fix the time zone too:
+  `ssh -t <user>@<camera-ip> "cd tendryl-people-counter && ./install.sh --time $(date +%s)"`
+- **Keep it right for good:** point the camera at a time server on your network. Set
+  `NTP=<server>` in `/etc/systemd/timesyncd.conf`, then run
+  `sudo systemctl restart systemd-timesyncd`.
+- **Keeping it through restarts:** the battery-backed clock (`rtc-rv3028`) keeps the
+  time through a power cut only on OS images that read it at boot (v0.2.6 or later).
+  On older images the clock slips by however long the camera was off.
 - **Wrong time zone:** the image defaults to Europe/London. Set yours with
   `sudo timedatectl set-timezone <Area/City>` (list them with `timedatectl list-timezones`),
   then restart the counter: `sudo systemctl restart people-counter`.

@@ -12,9 +12,11 @@ run or change the Tendryl People Counter for someone. People should start with t
   when it is online.
 - **SSH login.** If key login is refused, ask the person to run
   `ssh-copy-id <user>@<camera-ip>` themselves. Never ask for their password in chat.
-- **`sudo` is the person's step.** `install.sh` uses `sudo` once, to install packages
-  and the systemd service. Give them the command to run, for example
-  `ssh -t <user>@<camera-ip> "cd tendryl-people-counter && ./install.sh"`.
+- **`sudo` is the person's step.** `install.sh` uses `sudo` once, to install packages,
+  set the clock and install the systemd service. Give them the command to run, with
+  their computer's time and time zone, for example
+  `ssh -t <user>@<camera-ip> "cd tendryl-people-counter && ./install.sh --time $(date +%s) --timezone America/New_York"`.
+  It asks before changing the clock or time zone.
 - **`sudo` may seem passwordless when it isn't.** The Tendryl OS image shares one
   `sudo` login across all sessions of a user for 15 minutes. If `sudo -n true`
   succeeds, someone typed the password recently; it is not a setting, so don't record
@@ -30,10 +32,10 @@ run or change the Tendryl People Counter for someone. People should start with t
 - **Kernel warnings at start.** About 40 stack traces from `hailo_pci` in `dmesg`
   each time the counter starts come from Hailo's driver, not this code. See
   [troubleshooting](docs/troubleshooting.md).
-- **The clock can be wrong.** Without a time server, the camera's clock and time zone
-  may be off, and stored history then has wrong times. The fixes are in
-  troubleshooting, "Times on the dashboard are wrong". Don't change the clock or time
-  zone without asking.
+- **The clock can be wrong.** A new or reflashed Tendryl can be months behind, and the
+  time zone defaults to Europe/London. `install.sh --time` offers to fix both (above).
+  Otherwise see troubleshooting, "Times on the dashboard are wrong". Don't change the
+  clock or time zone without asking.
 
 ## Working on the camera
 
