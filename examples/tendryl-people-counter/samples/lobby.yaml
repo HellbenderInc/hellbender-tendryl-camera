@@ -1,0 +1,17 @@
+# Sample: lobby. Lobby or open space: people cross, wait and meet over 4 minutes. The operator wants the count through the day and its peak.
+#
+#   .venv/bin/python -m people_counter run --config samples/lobby.yaml
+#
+# then open http://localhost:8080. Replays detections recorded in the same
+# format the camera uses, with no camera or Hailo needed.
+camera:
+  source: replay
+  uri: lobby.jsonl
+  loop: true
+tracker:
+  id_reset_hour: -1
+history:
+  database: data/lobby.db
+web:
+  name: Sample · lobby
+regions: []

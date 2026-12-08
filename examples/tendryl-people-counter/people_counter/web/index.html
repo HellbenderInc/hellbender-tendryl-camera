@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>People Counter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c5d6e'/%3E%3Ccircle cx='16' cy='11' r='5' fill='%23fff'/%3E%3Cpath d='M7 27c1-6 5-9 9-9s8 3 9 9z' fill='%23e07f2a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-name">Hellbender</div>
+      <div class="brand-sub">Tendryl · People counter</div>
+    </div>
+    <nav class="nav" aria-label="Pages">
+      <a href="#/overview" data-nav="overview">Overview</a>
+      <a href="#/regions" data-nav="regions">Regions &amp; Tripwires</a>
+      <a href="#/config" data-nav="config">Config</a>
+    </nav>
+    <div class="device" aria-live="polite">
+      <div class="device-line"><span class="dot" id="dev-dot"></span><span id="dev-name">connecting…</span></div>
+      <div class="device-sub" id="dev-addr"></div>
+      <div class="device-sub" id="dev-stats"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="banner" id="banner" hidden></div>
+
+    <!-- ── Overview ───────────────────────────────────────────── -->
+    <section class="page" data-page="overview">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow" id="ov-eyebrow">Live</div>
+          <h1>Overview</h1>
+        </div>
+        <a class="btn" id="ov-export" href="/api/history.csv?range=24h" download>Export CSV</a>
+      </header>
+
+      <!-- First-run checklist: shown until a region or tripwire exists (or it's hidden). -->
+      <div class="card start" id="ov-start" hidden>
+        <div class="card-head">
+          <h2>Get started</h2>
+          <button type="button" class="btn" id="ov-start-hide">Hide</button>
+        </div>
+        <ol class="steps">
+          <li data-step="live">
+            <span class="step-mark" aria-hidden="true">1</span>
+            <div>
+              <b>Aim the camera</b>
+              <p>Point it at the area you want to count, using the live view below. Mounted 3–4 m high and angled down works best.</p>
+              <p class="step-status" id="ov-start-live">Waiting for the camera…</p>
+            </div>
+          </li>
+          <li data-step="draw">
+            <span class="step-mark" aria-hidden="true">2</span>
+            <div>
+              <b>Draw regions and tripwires</b>
+              <p>On the Config page, press <b>New region</b> to count the people standing in an area, or <b>New tripwire</b> to count the people crossing a line.</p>
+              <p class="step-status" id="ov-start-draw"></p>
+              <a class="btn primary" href="#/config">Open Config</a>
+            </div>
+          </li>
+          <li data-step="save">
+            <span class="step-mark" aria-hidden="true">3</span>
+            <div>
+              <b>Press Save &amp; reload</b>
+              <p>Counting starts straight away. The counts appear here and on the Regions &amp; Tripwires page.</p>
+              <p class="step-status" id="ov-start-save"></p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="ov-top">
+        <div class="card ov-live">
+          <div class="card-head">
+            <h2>Live view</h2>
+            <span class="pill" id="live-pill"><span class="dot"></span><span id="live-text">Waiting</span></span>
+          </div>
+          <div class="frame" id="live-frame">
+            <img id="live-img" class="live-img" alt="" hidden>
+            <svg id="live-svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="People and regions in view"></svg>
+          </div>
+          <p class="note" id="live-note"></p>
+        </div>
+
+        <div class="ov-side">
+          <div class="card stat">
+            <div class="stat-label">People in view now <button type="button" class="info" data-tip="Everyone the camera is tracking right now. A new person counts once they&#x27;ve been seen for a few frames." aria-label="Everyone the camera is tracking right now. A new person counts once they&#x27;ve been seen for a few frames.">i</button></div>
+            <div class="stat-value" id="ov-now">–</div>
+            <div class="stat-note">Updated every second</div>
+          </div>
+          <div class="card stat">
+            <div class="stat-label">Peak in view today <button type="button" class="info" data-tip="The most people in view at the same moment today, and when that was." aria-label="The most people in view at the same moment today, and when that was.">i</button></div>
+            <div class="stat-value" id="ov-peak">–</div>
+            <div class="stat-note" id="ov-peak-at">&nbsp;</div>
+          </div>
+          <div class="card stat">
+            <div class="stat-label">Total people today <button type="button" class="info" data-tip="How many different people were seen today. Someone who stays all day counts once. Someone hidden behind another person and found again can count twice." aria-label="How many different people were seen today. Someone who stays all day counts once. Someone hidden behind another person and found again can count twice.">i</button></div>
+            <div class="stat-value" id="ov-unique">–</div>
+            <div class="stat-note" id="ov-unique-since">&nbsp;</div>
+          </div>
+          <div class="card ov-regions">
+            <div class="card-head">
+              <h2>Regions &amp; Tripwires <button type="button" class="info" data-tip="Regions: people standing in the area right now. Tripwires: people who crossed the line since midnight, in · out. &quot;In&quot; is the way the arrow on the tripwire points." aria-label="Regions: people standing in the area right now. Tripwires: people who crossed the line since midnight, in · out. &quot;In&quot; is the way the arrow on the tripwire points.">i</button></h2>
+              <a class="link" href="#/regions">Details</a>
+            </div>
+            <ul class="kv" id="ov-regions"></ul>
+            <a class="link" href="#/config">Add or change them in Config</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="head-group">
+            <h2 id="ov-chart-title">People seen · history</h2>
+            <div class="seg" role="group" aria-label="History range" id="ov-range">
+              <button data-range="1h">1 h</button>
+              <button data-range="24h" class="on">24 h</button>
+              <button data-range="7d">7 d</button>
+            </div>
+          </div>
+          <label class="select-label">Show
+            <select id="ov-series"><option value="total">All</option></select>
+          </label>
+        </div>
+        <div class="chart" id="ov-chart"></div>
+        <p class="note" id="ov-chart-note">Each bar is the number of different people seen in that period. Someone the tracker loses and picks up again is counted twice, so busy scenes read slightly high.</p>
+      </div>
+
+      <div class="help-row">
+        <button type="button" class="btn" id="ov-help" hidden>
+          <span class="help-mark" aria-hidden="true">?</span> Help
+        </button>
+      </div>
+    </section>
+
+    <!-- ── Regions ────────────────────────────────────────────── -->
+    <section class="page" data-page="regions" hidden>
+      <header class="page-head">
+        <div>
+          <div class="eyebrow" id="rg-eyebrow">Regions &amp; Tripwires</div>
+          <h1>Regions &amp; Tripwires</h1>
+        </div>
+        <a class="btn" href="#/config">Edit in Config</a>
+      </header>
+
+      <div class="series-cards" id="rg-cards"></div>
+      <div class="card empty" id="rg-empty" hidden>
+        <h2>No regions or tripwires yet</h2>
+        <p>Draw them on the <a class="link" href="#/config">Config page</a>: a region counts
+          the people standing in an area, and a tripwire counts the people who cross it.</p>
+      </div>
+
+      <p class="note" id="rg-note">Regions count the people standing in an area. With a minimum dwell, a region only counts people who stay that long, which turns it into a queue counter. Tripwires count crossings in each direction, shown as separate cards; their totals restart at midnight.</p>
+    </section>
+
+    <!-- ── Config ─────────────────────────────────────────────── -->
+    <section class="page" data-page="config" hidden>
+      <header class="page-head">
+        <div>
+          <div class="eyebrow mono" id="cf-path">config file</div>
+          <h1>Config</h1>
+        </div>
+        <div class="actions">
+          <a class="btn" href="/api/config/file" download>Download file</a>
+          <button class="btn" id="cf-validate">Validate</button>
+          <button class="btn primary" id="cf-save">Save &amp; reload</button>
+        </div>
+      </header>
+
+      <div class="row-cfg">
+        <div class="card">
+          <div class="card-head">
+            <h2>Regions &amp; Tripwires</h2>
+            <div class="actions">
+              <button class="btn" id="ed-undo" disabled>Undo</button>
+              <button class="btn" id="ed-new-tripwire">New tripwire</button>
+              <button class="btn" id="ed-new">New region</button>
+            </div>
+          </div>
+          <div class="axis" id="cf-axis"></div>
+          <div class="frame" id="cf-frame">
+            <img id="cf-live-img" class="live-img" alt="" hidden>
+            <svg id="cf-svg" class="editor-svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Region editor"></svg>
+          </div>
+          <div class="cursor-row">
+            <span class="cursor mono" id="cf-cursor">Cursor: –</span>
+            <span class="hint" id="ed-hint">Click a region or tripwire to edit it, or draw a new one.</span>
+          </div>
+          <div class="region-form" id="ed-form" hidden>
+            <label>Name <input id="ed-name" type="text" maxlength="60" autocomplete="off"></label>
+            <label id="ed-dwell-label">Count after <input id="ed-dwell" type="number" min="0" step="1" inputmode="decimal"> s in region <button type="button" class="info" data-tip="Minimum dwell: a person only counts once their feet have been inside the region this long. Use it for queues so passers-by aren&#x27;t counted. 0 counts everyone straight away." aria-label="Minimum dwell: a person only counts once their feet have been inside the region this long. Use it for queues so passers-by aren&#x27;t counted. 0 counts everyone straight away.">i</button></label>
+            <button class="btn" id="ed-flip" hidden data-tip="Swap which way counts as &quot;in&quot;. In is the way the arrow points.">Flip direction</button>
+            <button class="btn danger" id="ed-delete">Delete region</button>
+          </div>
+          <p class="note" id="ed-note"><b>Regions</b> count the people standing in an area: drag a corner to move it, drag a region to move all of it, click the dot in the middle of an edge to add a corner, and double-click a corner to remove it. <b>Tripwires</b> count people crossing them: draw one across a doorway or corridor; crossings towards the arrow count as "in" (use Flip direction to swap). Changes go into the file text below; nothing is saved until you press Save &amp; reload.</p>
+          <p class="note" id="cf-bg-note"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="seg" role="tablist" id="cf-tabs">
+              <button data-fmt="yaml" class="on">YAML</button>
+              <button data-fmt="json">JSON</button>
+            </div>
+            <span class="pill" id="cf-status"><span class="dot"></span><span id="cf-status-text">Loading</span></span>
+          </div>
+          <div class="editor">
+            <pre class="gutter" id="cf-gutter" aria-hidden="true"></pre>
+            <textarea id="cf-text" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Config file"></textarea>
+          </div>
+          <ul class="problems" id="cf-problems" hidden></ul>
+          <p class="note" id="cf-note">This is the same file the app reads at start-up. You can also edit it over SSH; the app reloads when it changes. Invalid files are rejected and the last good config keeps running.</p>
+        </div>
+      </div>
+
+      <div class="card" id="dt-card">
+        <div class="card-head">
+          <h2>Data</h2>
+        </div>
+        <p class="note dt-text">The camera keeps counts only: one row per interval with the average, peak and
+          people seen for the whole view, each region and each tripwire, deleted automatically after
+          <code>history.retention_days</code>. Clearing history deletes all of it now, including
+          today's totals and tripwire crossings, and counting starts again from zero. It can't be undone.</p>
+        <div class="dt-actions">
+          <button class="btn danger" id="dt-clear">Clear history…</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="tip" id="tip" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

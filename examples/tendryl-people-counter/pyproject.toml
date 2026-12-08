@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tendryl-people-counter"
+version = "0.1.0"
+description = "Open-source reference app: real-time, on-device people counting on a Hellbender Tendryl camera (Hailo-8)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Hellbender Inc." }]
+# Runtime dependencies are deliberately few. On the Tendryl, GStreamer (python3-gi),
+# the Hailo bindings (hailo, hailo_platform), OpenCV and PyYAML come from the OS image,
+# so the virtualenv is created with --system-site-packages.
+dependencies = [
+    "PyYAML>=6.0",          # MIT
+    "paho-mqtt>=2.0",       # EPL-2.0 / EDL-1.0 (BSD-3) dual license; used under EDL-1.0
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "black>=24"]
+
+[project.scripts]
+people-counter = "people_counter.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["people_counter*"]
+
+[tool.setuptools.package-data]
+people_counter = ["web/*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
