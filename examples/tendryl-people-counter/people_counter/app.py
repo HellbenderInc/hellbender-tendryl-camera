@@ -74,6 +74,7 @@ class App:
         self.api = None
         self.fps = FpsMeter()
         self.started_at = time.time()
+        self._started_tick = time.monotonic()
         self.pipeline_restarts = 0
         self.cpu = CpuMeter()
         self.config_loaded_at = time.time()
@@ -185,8 +186,12 @@ class App:
     # -- main loop -----------------------------------------------------------------
 
     def _loop(self) -> None:
+        # Timers and durations use time.monotonic(), which only moves forward. The wall
+        # clock (time.time()) can jump when someone sets the camera's clock, which would
+        # otherwise pause these jobs until it caught up, or restart the camera pipeline.
+        # It is still used for timestamps: history, MQTT and the live state.
         backoff = 1.0
-        last_frame_at = time.time()
+        last_frame_at = time.monotonic()
         next_housekeeping = 0.0
         next_publish = 0.0
         next_print = 0.0
@@ -195,11 +200,10 @@ class App:
 
         while not self._stop.is_set():
             self._handle_requests()
-            now = time.time()
             if self.source is None:
                 try:
                     self._start_source()
-                    last_frame_at = now
+                    last_frame_at = time.monotonic()
                 except Exception as exc:  # noqa: BLE001 - any failure: retry with backoff
                     log.error("Could not start source: %s; retrying in %.0f s", exc, backoff)
                     self._stop_source()
@@ -208,24 +212,24 @@ class App:
                     continue
 
             frame = self.source.get(timeout=0.2)
-            now = time.time()
+            now, tick = time.time(), time.monotonic()
             if frame is not None:
-                last_frame_at = now
+                last_frame_at = tick
                 backoff = 1.0
                 self.engine.process(frame)
-                self.fps.tick(now)
+                self.fps.tick(tick)
                 if self.recorder is not None:
                     self.recorder.write(frame)
 
-            if now >= next_state:
-                self._publish_state(now)
-                next_state = now + 0.2
+            if tick >= next_state:
+                self._publish_state(now, tick)
+                next_state = tick + 0.2
 
-            if now >= next_housekeeping:
-                next_housekeeping = now + 1.0
+            if tick >= next_housekeeping:
+                next_housekeeping = tick + 1.0
                 try:
                     self.source.check()
-                    if now - last_frame_at > STALL_TIMEOUT_S:
+                    if tick - last_frame_at > STALL_TIMEOUT_S:
                         raise PipelineError(f"no frames for {STALL_TIMEOUT_S:.0f} s")
                 except PipelineError as exc:
                     if self.exit_at_end and "end of" in str(exc):
@@ -239,19 +243,19 @@ class App:
                     continue
                 self._check_config()
 
-            if self.mqtt is not None and now >= next_publish:
+            if self.mqtt is not None and tick >= next_publish:
                 self.mqtt.publish(now, self.engine.series())
-                next_publish = now + self.config.outputs.mqtt.interval_s
+                next_publish = tick + self.config.outputs.mqtt.interval_s
 
-            if self.print_counts and now >= next_print:
-                self._print(now)
-                next_print = now + 1.0
+            if self.print_counts and tick >= next_print:
+                self._print(tick)
+                next_print = tick + 1.0
 
-            if now >= next_retention:
+            if tick >= next_retention:
                 deleted = self.store.delete_older_than(self.config.history.retention_days)
                 if deleted:
                     log.info("Deleted %d history rows past retention", deleted)
-                next_retention = now + RETENTION_EVERY_S
+                next_retention = tick + RETENTION_EVERY_S
 
     def _check_config(self) -> None:
         if self.watcher is None:
@@ -272,32 +276,33 @@ class App:
         if new.history.database != old.history.database:
             log.warning("history.database changes take effect after a restart")
 
-    def _publish_state(self, now: float) -> None:
+    def _publish_state(self, now: float, tick: float) -> None:
+        """``now`` is the wall clock (for the timestamp), ``tick`` time.monotonic()."""
         cfg_error = self.watcher.last_error if self.watcher else None
-        if now - self._last_cpu_at >= 2.0:
+        if tick - self._last_cpu_at >= 2.0:
             self._cpu_percent = self.cpu.percent()
-            self._last_cpu_at = now
+            self._last_cpu_at = tick
         self._state = {
             "timestamp": now,
             "name": self.display_name,
             "hostname": socket.gethostname(),
             "cpu_percent": self._cpu_percent,
             "config_loaded_at": self.config_loaded_at,
-            "fps": round(self.fps.fps(now), 1),
+            "fps": round(self.fps.fps(tick), 1),
             "frame_size": [self.config.camera.width, self.config.camera.height],
             "live_video": self.config.web.live_video and self.config.camera.source != "replay",
             "series": self.engine.series(),
             "people": self.engine.people(),
             **self.engine.module_state(),
             "interval": self.engine.aggregator.current(),
-            "uptime_s": round(now - self.started_at),
+            "uptime_s": round(tick - self._started_tick),
             "pipeline_restarts": self.pipeline_restarts,
             "dropped_frames": getattr(self.source, "dropped_frames", 0) if self.source else 0,
             "mqtt_connected": bool(self.mqtt and self.mqtt.connected),
             "config_error": cfg_error.as_dicts() if cfg_error else None,
         }
 
-    def _print(self, now: float) -> None:
+    def _print(self, tick: float) -> None:
         series = self.engine.series()
         regions = "  ".join(
             f"{k.split(':', 1)[1]}={v}" for k, v in series.items() if k.startswith("region:")
@@ -308,7 +313,7 @@ class App:
             for t in self.engine.module_state().get("tripwires", [])
         )
         print(
-            f"{time.strftime('%H:%M:%S')}  fps={self.fps.fps(now):4.1f}  "
+            f"{time.strftime('%H:%M:%S')}  fps={self.fps.fps(tick):4.1f}  "
             f"total={series.get('total', 0)}{outside}  {regions}  {tripwires}".rstrip(),
             flush=True,
         )

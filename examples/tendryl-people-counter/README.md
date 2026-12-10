@@ -44,15 +44,18 @@ cd hellbender-tendryl-camera/examples/tendryl-people-counter
 git clone https://github.com/HellbenderInc/hellbender-tendryl-camera
 cd hellbender-tendryl-camera/examples/tendryl-people-counter
 scripts/deploy.sh <user>@<camera-ip>
-ssh -t <user>@<camera-ip> "cd tendryl-people-counter && ./install.sh"
+ssh -t <user>@<camera-ip> "cd tendryl-people-counter && ./install.sh --time $(date +%s)"
 ```
 
 This copies only the people counter to `~/tendryl-people-counter` on the camera.
+`$(date +%s)` sends your computer's time, because a camera without internet often
+has the wrong time.
 
-`install.sh` checks the Hailo-8, camera and system packages, sets everything up, and
-installs a service that starts on boot and restarts itself after a failure. It asks
-for your sudo password once, and ends by printing the dashboard's address:
-http://\<camera-ip\>:8080.
+`install.sh` checks the camera's clock, the Hailo-8, camera and system packages, sets
+everything up, and installs a service that starts on boot and restarts itself after a
+failure. If the camera's clock or time zone differs from your computer's, it offers to
+set them. It asks for your sudo password once, and ends by printing the dashboard's
+address: http://\<camera-ip\>:8080.
 
 From then on the counter runs all the time, with nothing left open on your computer.
 To stop it, run `sudo systemctl stop people-counter` on the camera (or `disable --now`

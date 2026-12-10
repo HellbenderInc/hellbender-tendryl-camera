@@ -92,6 +92,11 @@ class Engine:
         return deleted
 
     def process(self, frame: DetectionFrame) -> TrackedFrame:
+        if self._next_id_reset is not None and frame.timestamp < self._next_id_reset - 86400:
+            # The clock was set back by more than a day: plan the next reset from the new time.
+            self._next_id_reset = next_reset_time(
+                frame.timestamp, self.config.tracker.id_reset_hour
+            )
         if self._next_id_reset is not None and frame.timestamp >= self._next_id_reset:
             log.info("Daily track ID reset")
             self.tracker.reset_ids()
